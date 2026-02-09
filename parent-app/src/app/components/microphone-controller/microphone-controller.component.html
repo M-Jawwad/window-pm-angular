@@ -1,0 +1,35 @@
+<div class="control-panel">
+  <div class="visualization-window">
+    <span class="window-label">Audio Stream Window</span>
+    <canvas #visualizer></canvas>
+  </div>
+
+  <h3>Input Source Control</h3>
+
+  <div class="button-group">
+    <button 
+      class="start-btn" 
+      [class.active]="isStreaming"
+      [disabled]="isStreaming"
+      (click)="startCapturing()">
+      <span class="pulse"></span>
+      {{ isStreaming ? 'Stream Active' : 'Start Capturing' }}
+    </button>
+    <button 
+      class="stop-btn"
+      [disabled]="!isStreaming"
+      (click)="stopCapturing()">
+      Stop
+    </button>
+  </div>
+
+  <p class="message" [class.error]="messageClass === 'error'" [class.dim]="messageClass === 'dim'">
+    {{ message }}
+  </p>
+
+  <div class="window-stats">
+    <span>Origin: <span class="stat-value">{{ origin }}</span></span>
+    <span>Size: <span class="stat-value">{{ windowSize }}</span></span>
+    <span>Echo: <span class="stat-value echo-count">{{ echoCountKB }}</span> KB</span>
+  </div>
+</div>

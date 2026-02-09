@@ -1,0 +1,21 @@
+{
+  "name": "ifram-parent-postmessage-demo",
+  "version": "1.0.0",
+  "description": "PostMessage bridge demonstration with Angular",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "start:angular": "cd angular-app && npm start",
+    "build:angular": "cd angular-app && npm run build",
+    "dev": "concurrently \"npm start\" \"npm run start:angular\"",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.2.1",
+    "socket.io": "^4.8.3"
+  }
+}

@@ -1,0 +1,183 @@
+// Define CSS variables locally since iframe is a separate document
+$primary: #6366f1;
+$primary-hover: #4f46e5;
+$bg: #1e293b;
+$card-inner: rgba(15, 23, 42, 0.5);
+$text-main: #f8fafc;
+$text-dim: #94a3b8;
+$accent: #10b981;
+$error: #ef4444;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  overflow: hidden;
+  padding: 20px;
+  background: $bg;
+  color: $text-main;
+  font-family: 'Outfit', sans-serif;
+}
+
+.control-panel {
+  text-align: center;
+  width: 100%;
+  max-width: 400px;
+}
+
+.visualization-window {
+  width: 100%;
+  height: 120px;
+  background: $card-inner;
+  border-radius: 12px;
+  margin-bottom: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  position: relative;
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+}
+
+.window-label {
+  position: absolute;
+  top: 5px;
+  left: 10px;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: $text-dim;
+  pointer-events: none;
+}
+
+h3 {
+  margin-bottom: 1rem;
+  font-weight: 400;
+  font-size: 0.9rem;
+  letter-spacing: 0.025em;
+  color: $text-dim;
+}
+
+.button-group {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+button {
+  padding: 10px 24px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  &:disabled {
+    background: #475569;
+    cursor: not-allowed;
+    opacity: 0.7;
+    box-shadow: none;
+  }
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+
+.start-btn {
+  background: $primary;
+  color: white;
+  box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.4);
+
+  &:hover:not(:disabled) {
+    background: $primary-hover;
+  }
+
+  &.active {
+    .pulse {
+      display: block;
+    }
+  }
+}
+
+.stop-btn {
+  background: #475569;
+  color: white;
+  box-shadow: 0 4px 6px -1px rgba(71, 85, 105, 0.4);
+
+  &:hover:not(:disabled) {
+    background: #64748b;
+  }
+}
+
+.pulse {
+  width: 8px;
+  height: 8px;
+  background: #fff;
+  border-radius: 50%;
+  display: none;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { 
+    transform: scale(0.95); 
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); 
+  }
+  70% { 
+    transform: scale(1); 
+    box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); 
+  }
+  100% { 
+    transform: scale(0.95); 
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); 
+  }
+}
+
+.message {
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  color: $accent;
+  min-height: 1rem;
+
+  &.error {
+    color: $error;
+  }
+
+  &.dim {
+    color: $text-dim;
+  }
+}
+
+.window-stats {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: $text-dim;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 8px;
+
+  .stat-value {
+    color: $text-main;
+  }
+
+  .echo-count {
+    font-weight: 600;
+    padding: 2px 4px;
+    border-radius: 4px;
+    transition: all 0.1s;
+  }
+}
