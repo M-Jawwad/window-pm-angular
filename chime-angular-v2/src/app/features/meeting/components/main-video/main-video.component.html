@@ -1,0 +1,72 @@
+<div class="h-full bg-white rounded-2xl shadow-sm overflow-hidden relative">
+    @if (screenShare()?.active) {
+    <!-- Screen Share Split Layout -->
+    <div class="flex h-full">
+        <div class="flex-1 relative bg-gray-900">
+            <video #screenShareVideo autoplay playsinline class="w-full h-full object-contain"></video>
+            <div class="absolute bottom-4 left-4 px-3 py-1 bg-black/60 text-white text-sm rounded-lg">Screen Share</div>
+        </div>
+        <div class="w-56 bg-surface border-l flex flex-col gap-2 p-2 overflow-y-auto">
+            @for (tile of displayTiles(); track tile.id) {
+            <ng-container *ngTemplateOutlet="tileTemplate; context: { $implicit: tile, compact: true }"></ng-container>
+            }
+        </div>
+    </div>
+    } @else if (displayTiles().length > 1) {
+    <!-- Grid Layout -->
+    <div class="h-full p-2 grid gap-2 auto-rows-fr" [ngClass]="getGridClass()">
+        @for (tile of displayTiles(); track tile.id) {
+        <ng-container *ngTemplateOutlet="tileTemplate; context: { $implicit: tile, compact: false }"></ng-container>
+        }
+    </div>
+    } @else if (displayTiles().length === 1) {
+    <!-- Single Participant -->
+    <ng-container
+        *ngTemplateOutlet="tileTemplate; context: { $implicit: displayTiles()[0], compact: false }"></ng-container>
+    } @else {
+    <!-- Empty State -->
+    <div class="flex items-center justify-center h-full bg-gray-50">
+        <div class="text-center">
+            <span class="material-symbols-outlined text-5xl text-primary/50">groups</span>
+            <p class="text-gray-500 mt-2">Waiting for participants...</p>
+        </div>
+    </div>
+    }
+
+    <!-- Reusable Tile Template -->
+    <ng-template #tileTemplate let-tile let-compact="compact">
+        <div class="relative overflow-hidden bg-gray-100 transition-shadow duration-150"
+            [class]="compact ? 'aspect-video rounded-lg' : 'h-full rounded-xl'"
+            [style.box-shadow]="getSpeakingGlow(tile)">
+            <!-- Always render video for binding, hide with CSS when no active video -->
+            @if (tile.shouldShowVideo) {
+            <video [attr.data-attendee-id]="tile.id" autoplay playsinline class="w-full h-full object-cover"
+                [class.invisible]="!tile.hasActiveVideo"></video>
+            }
+
+            <!-- Placeholder: show when no tile OR tile without active video -->
+            @if (!tile.shouldShowVideo || !tile.hasActiveVideo) {
+            <div class="w-full h-full flex flex-col items-center justify-center bg-gray-50 absolute inset-0">
+                <div [class]="compact ? 'w-10 h-10' : 'w-20 h-20'"
+                    class="rounded-full bg-primary/10 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-primary"
+                        [class]="compact ? 'text-xl' : 'text-4xl'">person</span>
+                </div>
+                @if (!compact) {
+                <p class="mt-2 text-gray-700 font-medium">{{ tile.name }}</p>
+                <p class="text-gray-500 text-sm">Camera off</p>
+                }
+            </div>
+            }
+
+            <div class="absolute bottom-2 left-2 px-2 py-1 bg-black/60 text-white text-xs rounded z-10">
+                {{ tile.name }} {{ tile.isLocal ? '(You)' : '' }}
+            </div>
+            @if (tile.isMuted) {
+            <div class="absolute top-2 right-2 w-6 h-6 bg-danger rounded-full flex items-center justify-center z-10">
+                <span class="material-symbols-outlined text-white text-sm">mic_off</span>
+            </div>
+            }
+        </div>
+    </ng-template>
+</div>

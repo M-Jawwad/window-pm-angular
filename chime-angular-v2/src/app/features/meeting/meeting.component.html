@@ -1,0 +1,62 @@
+<div class="h-screen flex flex-col bg-surface">
+    <app-meeting-header [meetingDuration]="meeting.formattedDuration()"
+        [transcriptionStatus]="parentComms.transcriptionStatus()" [isHost]="auth.isDoctor()"
+        [canManageMeeting]="meeting.canManageMeeting()" />
+
+    <!-- Mobile: Video tiles above control-bar when screen-share is active -->
+    @if (meeting.screenShare()?.active) {
+    <div class="md:hidden px-2 py-2 bg-white border-b border-gray-100">
+        <div class="flex overflow-x-auto snap-x snap-mandatory gap-2 scrollbar-hide -mx-2 px-2">
+            @for (attendee of meeting.attendees(); track attendee.id) {
+            @let tile = findTileForAttendee(attendee);
+            @let hasVideo = tile?.hasVideo ?? false;
+            <div
+                class="min-w-[calc(50vw-1rem)] flex-shrink-0 snap-start aspect-video rounded-lg overflow-hidden bg-gray-100 relative">
+                @if (tile) {
+                <video [attr.data-attendee-id]="attendee.id" autoplay playsinline class="w-full h-full object-cover"
+                    [class.invisible]="!hasVideo"></video>
+                }
+                @if (!tile || !hasVideo) {
+                <div class="w-full h-full flex flex-col items-center justify-center bg-gray-50 absolute inset-0">
+                    <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-primary text-xl">person</span>
+                    </div>
+                </div>
+                }
+                <div class="absolute bottom-1 left-1 px-1.5 py-0.5 bg-black/60 text-white text-xs rounded z-10">
+                    {{ attendee.name }} {{ attendee.isLocal ? '(You)' : '' }}
+                </div>
+                @if (attendee.isMuted) {
+                <div
+                    class="absolute top-1 right-1 w-5 h-5 bg-danger rounded-full flex items-center justify-center z-10">
+                    <span class="material-symbols-outlined text-white text-xs">mic_off</span>
+                </div>
+                }
+            </div>
+            }
+        </div>
+    </div>
+    }
+
+    <div class="flex-1 flex gap-4 p-4 min-h-0">
+        @if (!meeting.screenShare()?.active) {
+        <app-main-video class="flex-1" [screenShare]="meeting.screenShare()" [tiles]="meeting.videoTiles()"
+            [attendees]="meeting.attendees()" />
+        } @else {
+        <!-- Desktop: Normal layout with screen-share -->
+        <app-main-video class="flex-1 hidden md:flex" [screenShare]="meeting.screenShare()"
+            [tiles]="meeting.videoTiles()" [attendees]="meeting.attendees()" />
+        <!-- Mobile: Screen share only -->
+        <div class="md:hidden flex-1 relative bg-gray-900 rounded-2xl overflow-hidden">
+            <video #screenShareVideo autoplay playsinline class="w-full h-full object-contain"></video>
+            <div class="absolute bottom-4 left-4 px-3 py-1 bg-black/60 text-white text-sm rounded-lg">Screen Share</div>
+        </div>
+        }
+    </div>
+
+    <app-control-bar [isMuted]="meeting.isMuted()" [isVideoOn]="meeting.isVideoOn()"
+        [isScreenSharing]="meeting.isScreenSharing()" [transcriptionStatus]="parentComms.transcriptionStatus()"
+        [isHost]="auth.isDoctor()" [canManageMeeting]="meeting.canManageMeeting()" (muteClick)="meeting.toggleMute()"
+        (videoClick)="meeting.toggleVideoAsync()" (screenShareClick)="meeting.toggleScreenShareAsync()"
+        (recordClick)="meeting.toggleRecordingAsync()" (leaveClick)="onLeave()" (endMeetingClick)="onEndMeeting()" />
+</div>

@@ -12,7 +12,7 @@ if (useAngular) {
     console.log('Serving Angular application from:', angularDistPath);
     // Serve Angular build
     app.use(express.static(angularDistPath));
-    
+
     // Handle Angular routing - serve index.html for any non-API routes
     app.get('*', (req, res, next) => {
         // Skip socket.io requests
@@ -22,10 +22,9 @@ if (useAngular) {
         res.sendFile(path.join(angularDistPath, 'index.html'));
     });
 } else {
-    console.log('Angular build not found, serving static HTML files');
     // Serve static files from the current directory (legacy mode)
     app.use(express.static(__dirname));
-    
+
     // Explicit route for index.html
     app.get('/', (req, res) => {
         res.sendFile(path.join(__dirname, 'index.html'));
@@ -46,9 +45,9 @@ io.on('connection', (socket) => {
     socket.on('AUDIO_PACKET', (data) => {
         // Echo the audio packet to all connected clients (including index.html)
         io.emit('AUDIO_PACKET_ECHO', data);
-        
+
         bytesEchoedSinceLastLog += (data.byteLength || data.length || 0);
-        
+
         const now = Date.now();
         if (now - lastLogTime >= 5000) {
             console.log(`[${new Date().toLocaleTimeString()}] Echoed ${(bytesEchoedSinceLastLog / 1024).toFixed(2)} KB to client ${socket.id} in the last 5s`);
@@ -76,7 +75,7 @@ function gracefulShutdown() {
     }
     isShuttingDown = true;
     console.log('\nReceived kill signal, shutting down gracefully...');
-    
+
     // Close the server
     server.close(() => {
         console.log('Closed out remaining connections.');

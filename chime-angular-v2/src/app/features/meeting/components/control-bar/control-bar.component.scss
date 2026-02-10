@@ -1,0 +1,92 @@
+// Color variables
+$primary: #00ACC1;
+$primary-dark: #00838F;
+$success: #43A047;
+$success-dark: #388E3C;
+$danger: #E53935;
+$danger-dark: #C62828;
+
+.control-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: none;
+  outline: none;
+}
+
+.btn-default {
+  background-color: #F3F4F6;
+  color: #374151;
+  
+  &:hover {
+    background-color: $primary;
+    color: white;
+  }
+}
+
+.btn-active-primary {
+  background-color: $primary;
+  color: white;
+  
+  &:hover {
+    background-color: $primary-dark;
+  }
+}
+
+.btn-active-success {
+  background-color: $success;
+  color: white;
+  
+  &:hover {
+    background-color: $success-dark;
+  }
+}
+
+.btn-active-danger {
+  background-color: $danger;
+  color: white;
+  
+  &:hover {
+    background-color: $danger-dark;
+  }
+}
+
+.btn-loading {
+  background-color: #F59E0B;
+  color: white;
+  cursor: wait;
+  
+  &:disabled {
+    opacity: 0.9;
+  }
+}
+
+.btn-leave {
+  background-color: #F97316;
+  color: white;
+  
+  &:hover {
+    background-color: #EA580C;
+  }
+}
+
+.btn-end {
+  background-color: $danger;
+  color: white;
+  
+  &:hover {
+    background-color: $danger-dark;
+  }
+}
+
+.btn-copy {
+  background-color: rgba($primary, 0.1);
+  color: $primary;
+  border: 1px solid $primary;
+  
+  &:hover {
+    background-color: rgba($primary, 0.2);
+  }
+}

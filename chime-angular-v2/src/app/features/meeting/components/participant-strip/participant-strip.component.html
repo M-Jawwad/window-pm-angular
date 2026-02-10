@@ -1,0 +1,61 @@
+<div class="bg-white border-b border-gray-100 px-4 py-3">
+    <div class="flex gap-4 overflow-x-auto scrollbar-hide">
+        @for (attendee of attendees(); track attendee.id) {
+        <div class="flex flex-col items-center min-w-[80px] shrink-0">
+            <!-- Avatar with status indicators -->
+            <div class="relative">
+                <div class="w-14 h-14 rounded-full shadow-md flex items-center justify-center overflow-hidden border-2 transition-all duration-150"
+                    [class.border-primary]="attendee.isLocal" [class.border-gray-200]="!attendee.isLocal"
+                    [class.bg-primary]="attendee.isLocal" [class.bg-gray-100]="!attendee.isLocal"
+                    [style.box-shadow]="getSpeakingGlow(attendee)">
+                    <span class="text-lg font-semibold" [class.text-white]="attendee.isLocal"
+                        [class.text-gray-600]="!attendee.isLocal">
+                        {{ initials(attendee.name) }}
+                    </span>
+                </div>
+
+                <!-- Mic indicator (top-left) -->
+                <div class="absolute -top-1 -left-1 w-5 h-5 rounded-full flex items-center justify-center shadow-sm"
+                    [class.bg-success]="!attendee.isMuted" [class.bg-danger]="attendee.isMuted">
+                    <span class="material-symbols-outlined text-white text-xs">
+                        {{ attendee.isMuted ? 'mic_off' : 'mic' }}
+                    </span>
+                </div>
+
+                <!-- Video indicator (top-right) -->
+                <div class="absolute -top-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center shadow-sm"
+                    [class.bg-success]="attendee.hasVideo" [class.bg-danger]="!attendee.hasVideo">
+                    <span class="material-symbols-outlined text-white text-xs">
+                        {{ attendee.hasVideo ? 'videocam' : 'videocam_off' }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Name pill -->
+            <div class="mt-2 px-3 py-1 rounded-full text-xs font-medium truncate max-w-[80px] shadow-sm"
+                [class.bg-primary]="attendee.isLocal" [class.text-white]="attendee.isLocal"
+                [class.bg-white]="!attendee.isLocal" [class.text-gray-700]="!attendee.isLocal">
+                {{ attendee.isLocal ? 'You' : firstName(attendee.name) }}
+            </div>
+        </div>
+        }
+
+        <!-- Empty state -->
+        @if (attendees().length === 0) {
+        <div class="flex items-center gap-2 text-gray-400 py-2">
+            <span class="material-symbols-outlined">group</span>
+            <span class="text-sm">Waiting for participants...</span>
+        </div>
+        }
+
+        <!-- Scroll indicator (if many participants) -->
+        @if (attendees().length > 6) {
+        <div class="flex items-center justify-center min-w-[40px] shrink-0">
+            <button
+                class="w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center hover:bg-gray-50 transition">
+                <span class="material-symbols-outlined text-gray-500">arrow_forward</span>
+            </button>
+        </div>
+        }
+    </div>
+</div>

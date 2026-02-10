@@ -1,0 +1,82 @@
+<header class="bg-white border-b border-gray-100 px-4 md:px-6 py-3">
+    <div class="flex items-center justify-between">
+        <!-- Left: Timer -->
+        <div class="flex items-center gap-2 md:gap-3 min-w-0">
+            <div
+                class="w-8 h-8 md:w-9 md:h-9 rounded-lg bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center flex-shrink-0">
+                <span class="material-symbols-outlined text-white text-base md:text-lg">schedule</span>
+            </div>
+            <div class="text-xs md:text-sm text-cyan-600 font-mono font-semibold">{{ meetingDuration() }}</div>
+        </div>
+
+        <!-- Center: Tele Consult / Recording Status -->
+        <div class="flex items-center justify-center flex-1 min-w-0 px-2 gap-3">
+            <!-- Desktop: Tele Consult (large screens only) -->
+            <h1 class="hidden lg:block text-lg font-medium text-gray-800">
+                Teleconsult
+            </h1>
+
+            <!-- Recording Status (all screens, nurse or doctor) -->
+            @if (canManageMeeting()) {
+            <div class="flex items-center">
+                @if (isTranscribing()) {
+                <span
+                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs md:text-sm font-semibold bg-success text-white shadow-lg shadow-green-200 animate-pulse">
+                    <span class="w-2.5 h-2.5 md:w-3 md:h-3 bg-white rounded-full animate-pulse"></span>
+                    Recording
+                </span>
+                } @else if (isDenied()) {
+                <span
+                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs md:text-sm font-semibold bg-danger text-white shadow-lg shadow-red-200">
+                    <span class="w-2.5 h-2.5 md:w-3 md:h-3 bg-white rounded-full"></span>
+                    {{ transcriptionMessage() }}
+                </span>
+                } @else {
+                <span
+                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs md:text-sm font-semibold bg-warning text-white shadow-lg shadow-orange-200 animate-pulse">
+                    <span class="w-2.5 h-2.5 md:w-3 md:h-3 bg-white rounded-full animate-pulse"></span>
+                    Not Recording
+                </span>
+                }
+            </div>
+            }
+        </div>
+
+        <!-- Right: Share Link (Nurse or Doctor) -->
+        @if (canManageMeeting()) {
+        <div class="relative min-w-0 flex justify-end">
+            <button (click)="toggleShareMenu()"
+                class="control-btn btn-copy h-8 md:h-9 px-2 md:px-3 rounded-lg text-xs md:text-sm flex items-center gap-1 flex-shrink-0">
+                <span class="material-symbols-outlined text-sm md:text-base">share</span>
+                <span class="hidden sm:inline">Share</span>
+            </button>
+
+            @if (showShareMenu()) {
+            <div class="absolute top-full mt-2 right-0 w-44 bg-white rounded-lg shadow-xl border overflow-hidden z-50">
+                <button (click)="copyLink()"
+                    class="w-full text-left px-3 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-gray-500 text-base">content_copy</span>
+                    Copy Link
+                </button>
+                <button (click)="sendEmail()"
+                    class="w-full text-left px-3 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-gray-500 text-base">email</span>
+                    Send Email
+                </button>
+                <button (click)="sendSms()"
+                    class="w-full text-left px-3 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-gray-500 text-base">sms</span>
+                    Send SMS
+                </button>
+            </div>
+            }
+        </div>
+        } @else {
+        <div class="min-w-0"></div>
+        }
+    </div>
+</header>
+
+@if (showShareMenu()) {
+<div class="fixed inset-0 z-40" (click)="closeShareMenu()"></div>
+}

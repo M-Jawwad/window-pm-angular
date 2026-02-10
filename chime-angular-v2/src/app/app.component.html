@@ -1,0 +1,11 @@
+<div class="h-screen bg-surface font-sans overflow-hidden">
+  <!-- Hidden audio element for meeting audio -->
+  <audio #meetingAudio autoplay></audio>
+
+  @if (meeting.state() === 'idle' || meeting.state() === 'connecting') {
+  <app-join />
+  } @else {
+  <app-meeting />
+  }
+</div>
+<app-toast-container />

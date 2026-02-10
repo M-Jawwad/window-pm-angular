@@ -1,0 +1,22 @@
+$primary: #00ACC1;
+
+.control-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: none;
+  outline: none;
+}
+
+.btn-copy {
+  background-color: rgba($primary, 0.1);
+  color: $primary;
+  border: 1px solid $primary;
+  
+  &:hover {
+    background-color: rgba($primary, 0.2);
+  }
+}
+

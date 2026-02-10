@@ -1,0 +1,115 @@
+<div class="bg-white shadow-lg border-t border-gray-100 px-4 md:px-6 py-3 md:py-4">
+    <div class="flex items-center justify-center max-w-5xl mx-auto">
+        <!-- Controls -->
+        <div class="flex items-center gap-2 flex-wrap justify-center">
+            <!-- Mic Button (Always visible) -->
+            <button (click)="muteClick.emit()" class="control-btn w-10 h-10 md:w-11 md:h-11 rounded-xl shadow-sm"
+                [class.btn-active-danger]="isMuted()" [class.btn-default]="!isMuted()"
+                [title]="isMuted() ? 'Unmute' : 'Mute'">
+                <span class="material-symbols-outlined text-lg md:text-xl">{{ isMuted() ? 'mic_off' : 'mic' }}</span>
+            </button>
+
+            <!-- Video Button: Hidden for doctor on mobile, visible for patient and desktop -->
+            @if (!isHost()) {
+            <button (click)="videoClick.emit()" class="control-btn w-10 h-10 md:w-11 md:h-11 rounded-xl shadow-sm"
+                [class.btn-active-danger]="!isVideoOn()" [class.btn-default]="isVideoOn()"
+                [title]="isVideoOn() ? 'Turn off camera' : 'Turn on camera'">
+                <span class="material-symbols-outlined text-lg md:text-xl">{{ isVideoOn() ? 'videocam' : 'videocam_off'
+                    }}</span>
+            </button>
+            } @else {
+            <!-- Doctor: Show video button on desktop only -->
+            <button (click)="videoClick.emit()"
+                class="!hidden md:!inline-flex control-btn w-11 h-11 rounded-xl shadow-sm"
+                [class.btn-active-danger]="!isVideoOn()" [class.btn-default]="isVideoOn()"
+                [title]="isVideoOn() ? 'Turn off camera' : 'Turn on camera'">
+                <span class="material-symbols-outlined text-xl">{{ isVideoOn() ? 'videocam' : 'videocam_off' }}</span>
+            </button>
+            }
+
+            <!-- Screen Share Button: Hidden for doctor on mobile, visible for patient and desktop -->
+            @if (!isHost()) {
+            <button (click)="screenShareClick.emit()" class="control-btn w-10 h-10 md:w-11 md:h-11 rounded-xl shadow-sm"
+                [class.btn-active-primary]="isScreenSharing()" [class.btn-default]="!isScreenSharing()"
+                [title]="isScreenSharing() ? 'Stop sharing' : 'Share screen'">
+                <span class="material-symbols-outlined text-lg md:text-xl">{{ isScreenSharing() ? 'stop_screen_share' :
+                    'screen_share' }}</span>
+            </button>
+            } @else {
+            <!-- Doctor: Show screen share button on desktop only -->
+            <button (click)="screenShareClick.emit()"
+                class="!hidden md:!inline-flex control-btn w-11 h-11 rounded-xl shadow-sm"
+                [class.btn-active-primary]="isScreenSharing()" [class.btn-default]="!isScreenSharing()"
+                [title]="isScreenSharing() ? 'Stop sharing' : 'Share screen'">
+                <span class="material-symbols-outlined text-xl">{{ isScreenSharing() ? 'stop_screen_share' :
+                    'screen_share' }}</span>
+            </button>
+            }
+
+            <!-- Transcription Button (Nurse or Doctor) -->
+            @if (canManageMeeting()) {
+            <button (click)="recordClick.emit()" class="control-btn w-10 h-10 md:w-11 md:h-11 rounded-xl shadow-sm"
+                [class.btn-active-success]="isTranscribing()" [class.btn-loading]="isLoading()"
+                [class.btn-default]="!isTranscribing() && !isLoading()" [class.animate-pulse]="isTranscribing()"
+                [disabled]="isLoading()" [title]="isTranscribing() ? 'Stop transcription' : 'Start transcription'">
+                @if (isLoading()) {
+                <span class="material-symbols-outlined animate-spin text-lg md:text-xl">progress_activity</span>
+                } @else {
+                <span class="material-symbols-outlined text-lg md:text-xl">{{ isTranscribing() ? 'stop_circle' :
+                    'radio_button_checked' }}</span>
+                }
+            </button>
+            }
+
+            <!-- More Menu Button (Doctor on Mobile Only) -->
+            @if (isHost()) {
+            <div class="relative md:hidden">
+                <button (click)="toggleMoreMenu()" class="control-btn w-10 h-10 rounded-xl shadow-sm btn-default"
+                    title="More options">
+                    <span class="material-symbols-outlined text-lg">more_vert</span>
+                </button>
+
+                @if (showMoreMenu()) {
+                <div
+                    class="absolute bottom-full mt-2 left-0 w-44 bg-white rounded-lg shadow-xl border overflow-hidden z-50">
+                    <button (click)="onVideoClick()"
+                        class="w-full text-left px-3 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2"
+                        [class.text-gray-700]="isVideoOn()" [class.text-gray-500]="!isVideoOn()">
+                        <span class="material-symbols-outlined text-base">{{ isVideoOn() ? 'videocam' : 'videocam_off'
+                            }}</span>
+                        {{ isVideoOn() ? 'Turn off camera' : 'Turn on camera' }}
+                    </button>
+                    <button (click)="onScreenShareClick()"
+                        class="w-full text-left px-3 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2"
+                        [class.text-gray-700]="isScreenSharing()" [class.text-gray-500]="!isScreenSharing()">
+                        <span class="material-symbols-outlined text-base">{{ isScreenSharing() ? 'stop_screen_share' :
+                            'screen_share' }}</span>
+                        {{ isScreenSharing() ? 'Stop sharing' : 'Share screen' }}
+                    </button>
+                </div>
+                }
+            </div>
+            }
+
+            <div class="w-px h-9 bg-gray-200 mx-1"></div>
+
+            <!-- Leave Button -->
+            <button (click)="leaveClick.emit()" class="control-btn btn-leave h-9 md:h-10 px-3 rounded-xl shadow-sm"
+                title="Leave">
+                <span class="material-symbols-outlined text-lg md:text-xl">logout</span>
+            </button>
+
+            <!-- End Meeting Button (Host Only) -->
+            @if (isHost()) {
+            <button (click)="endMeetingClick.emit()" class="control-btn btn-end h-9 md:h-10 px-3 rounded-xl shadow-sm"
+                title="End for all">
+                <span class="material-symbols-outlined text-lg md:text-xl">call_end</span>
+            </button>
+            }
+        </div>
+    </div>
+</div>
+
+@if (showMoreMenu()) {
+<div class="fixed inset-0 z-40" (click)="closeMoreMenu()"></div>
+}
