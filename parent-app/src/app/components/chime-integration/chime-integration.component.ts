@@ -7,73 +7,8 @@ import { PostMessageService, PostMessageData } from '../../services/postmessage.
     selector: 'app-chime-integration',
     standalone: true,
     imports: [CommonModule],
-    template: `
-    <div class="chime-integration-container">
-      <h2>Chime Integration</h2>
-      
-      <div class="actions">
-        <button (click)="openChimeWindow()" [disabled]="chimeWindowOpen">
-          {{ chimeWindowOpen ? 'Chime Window Open' : 'Open Chime Window' }}
-        </button>
-        
-        <button *ngIf="chimeWindowOpen" (click)="closeChimeWindow()" class="secondary">
-          Close Window
-        </button>
-      </div>
-
-      <div class="status-panel" *ngIf="lastEvent">
-        <h3>Last Event Received</h3>
-        <pre>{{ lastEvent | json }}</pre>
-      </div>
-    </div>
-  `,
-    styles: [`
-    .chime-integration-container {
-      padding: 20px;
-      max-width: 800px;
-      margin: 0 auto;
-    }
-    
-    .actions {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    button {
-      padding: 10px 20px;
-      background: #0056b3;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 16px;
-    }
-
-    button:disabled {
-      background: #ccc;
-      cursor: not-allowed;
-    }
-
-    button.secondary {
-      background: #6c757d;
-    }
-
-    .status-panel {
-      background: #f8f9fa;
-      color: #111f2f;
-      padding: 15px;
-      border-radius: 4px;
-      border: 1px solid #dee2e6;
-    }
-
-    pre {
-      background: #e9ecef;
-      padding: 10px;
-      border-radius: 4px;
-      overflow-x: auto;
-    }
-  `]
+    templateUrl: './chime-integration.component.html',
+    styleUrls: ['./chime-integration.component.scss']
 })
 export class ChimeIntegrationComponent implements OnDestroy {
     private chimeWindow: Window | null = null;
@@ -98,8 +33,8 @@ export class ChimeIntegrationComponent implements OnDestroy {
             return;
         }
 
-        const width = 800;
-        const height = 600;
+        const width = 650;
+        const height = 450;
         const left = (screen.width - width) / 2;
         const top = (screen.height - height) / 2;
 
@@ -143,31 +78,98 @@ export class ChimeIntegrationComponent implements OnDestroy {
         }
     }
 
+    // State tracking
+    transcriptionStatus: 'idle' | 'active' = 'idle';
+    audioChunkCount = 0;
+    lastHeartbeatTime: number = 0;
+    connectionStatus: 'connected' | 'disconnected' | 'unknown' = 'unknown';
+    connectionBreakTime: Date | null = null;
+
+    private heartbeatCheckInterval: any;
+    private readonly HEARTBEAT_TIMEOUT_MS = 10000; // 10s timeout
+
     private handleMessage(msg: PostMessageData) {
         // Filter out Angular DevTools messages
         if (msg['source'] === 'angular-devtools-backend' || msg['type'] === undefined) {
             return;
         }
 
-        // Log all messages from Chime
-        console.log('[ParentApp] Received message:', msg);
+        // Log all messages from Chime (optional, can be noisy for chunks)
+        if (msg.type !== 'AUDIO_CHUNK') {
+            console.log('[ParentApp] Received message:', msg);
+        }
+
         const { type, timestamp } = msg;
-        this.lastEvent = { type, timestamp: new Date(timestamp) };
+        this.lastEvent = { type, timestamp: new Date(timestamp || Date.now()) };
 
         switch (msg.type) {
             case 'CHIME_WINDOW_READY':
+                this.connectionStatus = 'connected';
                 this.initializeChimeAuth();
+                this.startHeartbeatMonitoring();
                 break;
 
             case 'HEARTBEAT_PING':
+                this.lastHeartbeatTime = Date.now();
+                this.connectionStatus = 'connected';
                 this.sendHeartbeatPong();
                 break;
 
             case 'AUDIO_STREAM_STARTED':
-            case 'AUDIO_Chunk':
-            case 'TRANSCRIPTION_STATUS':
-                // Just verify we received them (logging is already done)
+                this.transcriptionStatus = 'active';
+                this.sendTranscriptionStatus('active', 'Transcription started by parent');
                 break;
+
+            case 'AUDIO_STREAM_STOPPED':
+                this.transcriptionStatus = 'idle';
+                this.sendTranscriptionStatus('idle', 'Transcription stopped by parent');
+                break;
+
+            case 'AUDIO_CHUNK':
+                this.audioChunkCount++;
+                break;
+
+            case 'TRANSCRIPTION_STATUS':
+            case 'MEETING_ENDED':
+                // Just logging for now
+                break;
+        }
+    }
+
+    private startHeartbeatMonitoring() {
+        this.stopHeartbeatMonitoring();
+        this.lastHeartbeatTime = Date.now(); // Reset
+
+        this.heartbeatCheckInterval = setInterval(() => {
+            const now = Date.now();
+            if (now - this.lastHeartbeatTime > this.HEARTBEAT_TIMEOUT_MS) {
+                if (this.connectionStatus === 'connected') {
+                    this.connectionStatus = 'disconnected';
+                    this.connectionBreakTime = new Date();
+                    console.warn('[ParentApp] Connection broken at', this.connectionBreakTime);
+                }
+            }
+        }, 1000);
+    }
+
+    private stopHeartbeatMonitoring() {
+        if (this.heartbeatCheckInterval) {
+            clearInterval(this.heartbeatCheckInterval);
+            this.heartbeatCheckInterval = null;
+        }
+    }
+
+    private sendTranscriptionStatus(status: 'idle' | 'active', message?: string) {
+        if (this.chimeWindow) {
+            this.postMessageService.sendToWindow(
+                this.chimeWindow,
+                {
+                    type: 'TRANSCRIPTION_STATUS',
+                    status,
+                    message
+                },
+                this.chimeAppUrl
+            );
         }
     }
 
@@ -213,7 +215,6 @@ export class ChimeIntegrationComponent implements OnDestroy {
     ngOnDestroy() {
         this.messageSubscription.unsubscribe();
         this.stopWindowCheck();
-        // Optional: close window when component is destroyed
-        // this.closeChimeWindow(); 
+        this.stopHeartbeatMonitoring();
     }
 }

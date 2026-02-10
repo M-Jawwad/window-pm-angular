@@ -1,0 +1,42 @@
+<div class="chime-integration-container">
+    <h2>Chime Integration</h2>
+
+    <div class="status-grid">
+        <div class="card" [class.connected]="connectionStatus === 'connected'"
+            [class.disconnected]="connectionStatus === 'disconnected'">
+            <h3>Connection</h3>
+            <div class="value">{{ connectionStatus | titlecase }}</div>
+            <div class="sub-value" *ngIf="connectionBreakTime">
+                Broken at: {{ connectionBreakTime | date:'medium' }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Transcription</h3>
+            <div class="value" [class.active]="transcriptionStatus === 'active'">
+                {{ transcriptionStatus | titlecase }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Audio Chunks</h3>
+            <div class="value">{{ audioChunkCount }}</div>
+            <div class="sub-value">Rx Count</div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button (click)="openChimeWindow()" [disabled]="chimeWindowOpen">
+            {{ chimeWindowOpen ? 'Chime Window Open' : 'Open Chime Window' }}
+        </button>
+
+        <button *ngIf="chimeWindowOpen" (click)="closeChimeWindow()" class="secondary">
+            Close Window
+        </button>
+    </div>
+
+    <div class="status-panel" *ngIf="lastEvent">
+        <h3>Last Event Received</h3>
+        <pre>{{ lastEvent | json }}</pre>
+    </div>
+</div>

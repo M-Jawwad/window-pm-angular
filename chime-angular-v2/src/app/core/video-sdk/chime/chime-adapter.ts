@@ -395,9 +395,9 @@ export class ChimeAdapter extends VideoSdkAdapter {
 
         // Audio/Video observer
         const avObserver: AudioVideoObserver = {
-            audioVideoDidStart: async () => { 
+            audioVideoDidStart: async () => {
                 console.log('[ChimeAdapter] Session started, starting audio input by default');
-                
+
                 // Start audio input when session is ready
                 if (!this.audioInputStarted) {
                     try {
@@ -405,11 +405,11 @@ export class ChimeAdapter extends VideoSdkAdapter {
                         if (devices.length > 0) {
                             await av.startAudioInput(devices[0].deviceId);
                             this.audioInputStarted = true;
-                            
+
                             // Unmute the audio
                             av.realtimeUnmuteLocalAudio();
                             this.isMuted = false;
-                            
+
                             // Notify the service about the state change
                             this.onAttendeeUpdated?.({
                                 id: this.currentAttendeeId!,
@@ -420,7 +420,7 @@ export class ChimeAdapter extends VideoSdkAdapter {
                                 volume: 0,
                                 signalStrength: 1,
                             });
-                            
+
                             console.log('[ChimeAdapter] ✅ Audio input started and unmuted by default');
                         }
                     } catch (err) {
