@@ -47,7 +47,7 @@ const getOrCreateMeeting = async (meetingId) => {
             ExternalMeetingId: newMeetingId.substring(0, 64),
         });
 
-        meetingCache[newMeetingId] = response.Meeting;
+        meetingCache[response.Meeting.MeetingId] = response.Meeting;
         return response.Meeting;
     } catch (err) {
         console.error('Error creating meeting:', err);
