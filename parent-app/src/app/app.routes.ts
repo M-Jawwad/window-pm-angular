@@ -10,5 +10,10 @@ export const routes: Routes = [
     path: 'iframe',
     loadComponent: () => import('./components/microphone-controller/microphone-controller.component')
       .then(m => m.MicrophoneControllerComponent)
+  },
+  {
+    path: 'chime-integration',
+    loadComponent: () => import('./components/chime-integration/chime-integration.component')
+      .then(m => m.ChimeIntegrationComponent)
   }
 ];

@@ -6,6 +6,8 @@ export interface PostMessageData {
   payload?: ArrayBuffer;
   error?: string;
   length?: number;
+  data?: any;
+  [key: string]: any;
 }
 
 @Injectable({
@@ -46,6 +48,12 @@ export class PostMessageService {
   sendToIframe(iframe: HTMLIFrameElement, data: PostMessageData): void {
     if (iframe?.contentWindow) {
       iframe.contentWindow.postMessage(data, '*');
+    }
+  }
+
+  sendToWindow(targetWindow: Window, data: PostMessageData, targetOrigin: string = '*'): void {
+    if (targetWindow && !targetWindow.closed) {
+      targetWindow.postMessage(data, targetOrigin);
     }
   }
 }

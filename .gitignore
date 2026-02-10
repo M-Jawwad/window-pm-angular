@@ -1,3 +1,6 @@
 parent-app/node_modules
+parent-app/.angular
+chime-angular-V2/node_modules
+chime-angular-V2/.angular
 backend/node_modules
 backend/.env

@@ -1,0 +1,21 @@
+:host {
+    display: block;
+    height: 100%;
+    width: 40%;
+    min-height: 100%;
+    overflow: auto;
+}
+
+nav {
+    padding: 1rem;
+    background: #1e293b;
+    border-radius: 16px;
+    margin-bottom: 2rem;
+    color: white;
+
+    a {
+        color: white;
+        text-decoration: none;
+        margin: 0 1rem;
+    }
+}

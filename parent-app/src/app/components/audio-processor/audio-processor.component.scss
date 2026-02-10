@@ -1,11 +1,13 @@
 :host {
   display: block;
-  min-height: 100vh;
+  height: 100%;
+  min-height: 100%;
+  overflow: auto;
 }
 
 .container {
   width: 100%;
-  max-width: 800px;
+  // max-width: 800px;
   margin: 0 auto;
   backdrop-filter: blur(12px);
   background: var(--card-bg);
@@ -146,13 +148,22 @@ h1 {
     border-radius: 50%;
     display: inline-block;
 
-    &:nth-child(1) { background: #ff5f56; }
-    &:nth-child(2) { background: #ffbd2e; }
-    &:nth-child(3) { background: #27c93f; }
+    &:nth-child(1) {
+      background: #ff5f56;
+    }
+
+    &:nth-child(2) {
+      background: #ffbd2e;
+    }
+
+    &:nth-child(3) {
+      background: #27c93f;
+    }
   }
 }
 
-.close-btn, .popout-btn {
+.close-btn,
+.popout-btn {
   width: 20px;
   height: 20px;
   display: flex;
@@ -177,14 +188,18 @@ h1 {
   background: var(--error);
   border-color: var(--error);
 
-  svg { fill: white; }
+  svg {
+    fill: white;
+  }
 }
 
 .popout-btn:hover {
   background: var(--primary);
   border-color: var(--primary);
 
-  svg { fill: white; }
+  svg {
+    fill: white;
+  }
 }
 
 .iframe-wrapper {
